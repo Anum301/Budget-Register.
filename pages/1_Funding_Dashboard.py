@@ -10,7 +10,7 @@ import streamlit as st
 from openpyxl.utils.exceptions import InvalidFileException
 
 
-st.set_page_config(page_title="Budget Register", layout="wide")
+st.set_page_config(page_title="Proposal & Grant Budget", layout="wide")
 
 CALLS = ["Call A", "Call B", "Call C", "Call D"]
 MONTHS = [
