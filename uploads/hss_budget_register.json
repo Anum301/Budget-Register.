@@ -1,0 +1,151 @@
+{
+  "years": {
+    "2026-27": {
+      "yearly_budget": 7500000.0,
+      "total_funds": 7500000.0,
+      "calls": {
+        "Call A": [
+          {
+            "Names": "Dr. Asma Faiz",
+            "Project Title": "Dilemmas of A Small Power: Pakistan and the Gulf War",
+            "Amount Requested ($)": null,
+            "Amount Requested (PKR)": 230000.0,
+            "Amount Approved": 215000.0,
+            "Remarks": "",
+            "Month": "Not assigned"
+          },
+          {
+            "Names": "Dr. Baqar Hassan Syed",
+            "Project Title": "Editing Research Work",
+            "Amount Requested ($)": null,
+            "Amount Requested (PKR)": 60000.0,
+            "Amount Approved": 70000.0,
+            "Remarks": "",
+            "Month": "Not assigned"
+          },
+          {
+            "Names": "Dr. Mohammad Hamza Iftikhar",
+            "Project Title": "Signal, Theatre, or Noise? How Policymakers Interpret Foreign Leaders\u2019 Social Media Posts: Evidence from Pakistan\u2019s Foreign Policy Process",
+            "Amount Requested ($)": null,
+            "Amount Requested (PKR)": 965000.0,
+            "Amount Approved": 188000.0,
+            "Remarks": "",
+            "Month": "Not assigned"
+          },
+          {
+            "Names": "Dr. Taimur Rahman",
+            "Project Title": "Political Islam: A Marxist Analysis",
+            "Amount Requested ($)": null,
+            "Amount Requested (PKR)": 90000.0,
+            "Amount Approved": 105000.0,
+            "Remarks": "",
+            "Month": "Not assigned"
+          },
+          {
+            "Names": "Dr. Sadia Zulfiqar",
+            "Project Title": "Who is a Muslim Woman? Leila Aboulela, Histories and Fiction",
+            "Amount Requested ($)": null,
+            "Amount Requested (PKR)": 50000.0,
+            "Amount Approved": 50000.0,
+            "Remarks": "",
+            "Month": "Not assigned"
+          },
+          {
+            "Names": "Dr. Samira Musleh",
+            "Project Title": "Race, Place, Romance: Contemporary \u201cMarriage Crisis\u201d and Transnational Romantic Ideologies in the Maldives",
+            "Amount Requested ($)": null,
+            "Amount Requested (PKR)": 781500.0,
+            "Amount Approved": 0.0,
+            "Remarks": "",
+            "Month": "Not assigned"
+          }
+        ],
+        "Call B": [
+          {
+            "Names": "Dr. Sadia Zulfiqar",
+            "Project Title": "Leila Aboulela",
+            "Other Currency": "\u00a3175 (GBP)",
+            "Amount Requested (PKR)": 65000.0,
+            "Amount Approved": 65000.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Dr. Ali Usman Qasmi",
+            "Project Title": "Aiwan-e-Jamhoor: Curating Pakistan's Assembly Debates, 1947-56",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 250000.0,
+            "Amount Approved": 300000.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Dr. Azam Khalid",
+            "Project Title": "Probability across the Human Sciences: A Comparative Literature Review of Psychology, Evolutionary Science, and Economics",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 600000.0,
+            "Amount Approved": 180000.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Dr. Baqar Hassan Syed",
+            "Project Title": "Editing Book Manuscript",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 180000.0,
+            "Amount Approved": 180000.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Dr. Ilyas Chattha",
+            "Project Title": "Boundaries of Belonging: Defining Citizenship in Pakistan",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 345000.0,
+            "Amount Approved": 345000.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Dr. Maryam Wasif Khan",
+            "Project Title": "Enraptured Nation: Viewing in the Era of State Broadcasting",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 235000.0,
+            "Amount Approved": 245000.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Dr. Samira Musleh",
+            "Project Title": "Paradise Lost and Found: The Ethicolegal Landscape of Romantic Love in the Maldives",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 907000.0,
+            "Amount Approved": 0.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Dr. Shabbir Ahsen",
+            "Project Title": "Muhammad Iqbal\u2019s The Reconstruction of Religious Thought in Islam and Enlightenment: A Critical Analysis",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 180000.0,
+            "Amount Approved": 180000.0,
+            "Remarks": "",
+            "Month": "October"
+          },
+          {
+            "Names": "Younis Bin Azeem",
+            "Project Title": "Cockfighting in Lahore",
+            "Other Currency": "",
+            "Amount Requested (PKR)": 90000.0,
+            "Amount Approved": 0.0,
+            "Remarks": "",
+            "Month": "October"
+          }
+        ],
+        "Call C": [],
+        "Call D": []
+      }
+    }
+  }
+}
