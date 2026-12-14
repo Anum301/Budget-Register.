@@ -696,7 +696,7 @@ with st.container(key="budget_hero"):
         st.markdown(
             """
             <div class="br-brand">LUMS · HSS FINANCE</div>
-            <div class="br-title">Budget Register</div>
+            <div class="br-title">Proposal &amp; Grant Budget</div>
             <div class="br-subtitle">Annual budget overview and monthly project records</div>
             """,
             unsafe_allow_html=True,
