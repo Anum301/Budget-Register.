@@ -9,8 +9,25 @@ import pandas as pd
 import streamlit as st
 from openpyxl.utils.exceptions import InvalidFileException
 
-
 st.set_page_config(page_title="Proposal & Grant Budget", layout="wide")
+
+# --- ACCESS CONTROL - ONLY ANUM CAN EDIT, OTHERS CAN ONLY VIEW ---
+if "is_anum" not in st.session_state:
+    st.session_state.is_anum = False
+
+CAN_EDIT = st.session_state.is_anum
+
+# Hide sidebar for everyone, login is at bottom of page
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebar"] { display: none !important; }
+    [data-testid="collapsedControl"] { display: none !important; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+# --- END OF ACCESS CONTROL ---
 
 CALLS = ["Call A", "Call B", "Call C", "Call D"]
 MONTHS = [
@@ -52,6 +69,20 @@ DATA_PATH = BASE_DIR / "uploads" / "hss_budget_register.json"
 st.markdown(
     """
     <style>
+    /* ADDED: Make disabled / view-only text black, not light grey */
+    input:disabled, textarea:disabled, select:disabled {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stTextInput"] input:disabled,
+    div[data-testid="stTextArea"] textarea:disabled,
+    div[data-testid="stNumberInput"] input:disabled,
+    div[data-testid="stSelectbox"] input:disabled {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        opacity: 1 !important;
+    }
     .stApp { background: #f2f6f8; color: #233740; }
     .block-container {
         max-width: none; padding: 1.5rem 5vw 3rem; overflow-x: auto;
@@ -193,14 +224,12 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
 def empty_year():
     return {
         "yearly_budget": None,
         "total_funds": None,
         "calls": {call: [] for call in CALLS},
     }
-
 
 def initial_2026_27_year():
     year = empty_year()
@@ -363,7 +392,6 @@ def initial_2026_27_year():
     ]
     return year
 
-
 def load_register():
     if not DATA_PATH.exists():
         return {"years": {}}, False
@@ -378,7 +406,6 @@ def load_register():
         st.error(f"Could not load the saved register: {error}")
         return {"years": {}}, True
 
-
 def number_or_zero(value):
     if value is None or pd.isna(value):
         return 0.0
@@ -387,22 +414,17 @@ def number_or_zero(value):
     except (TypeError, ValueError):
         return 0.0
 
-
 def optional_number(value):
     return None if value is None or pd.isna(value) or value == "" else number_or_zero(value)
-
 
 def text_or_blank(value):
     return "" if value is None or pd.isna(value) else str(value)
 
-
 def blank_row(columns):
     return {column: "" for column in columns}
 
-
 def normalized_header(value):
     return "".join(character for character in str(value).strip().lower() if character.isalnum())
-
 
 def parse_import_amount(value, field, excel_row, required=False):
     if value is None or pd.isna(value) or not str(value).strip():
@@ -425,7 +447,6 @@ def parse_import_amount(value, field, excel_row, required=False):
         raise ValueError(f"Excel row {excel_row}: {field} cannot be negative.")
     return amount
 
-
 def parse_import_month(value, excel_row):
     if value is None or pd.isna(value) or not str(value).strip():
         return "Not assigned"
@@ -444,7 +465,6 @@ def parse_import_month(value, excel_row):
     raise ValueError(
         f"Excel row {excel_row}: Month must be a month name or blank."
     )
-
 
 def parse_call_workbook(uploaded_file, call):
     frame = pd.read_excel(BytesIO(uploaded_file.getvalue()), dtype=object)
@@ -554,11 +574,9 @@ def parse_call_workbook(uploaded_file, call):
         raise ValueError("No project rows were found in the first worksheet.")
     return imported_rows
 
-
 def input_widget_key(year, call, index, column):
     column_key = "".join(char.lower() for char in column if char.isalnum())
     return f"register_{year.replace('-', '_')}_{call.replace(' ', '_')}_{index}_{column_key}"
-
 
 def sync_widget_rows(year, call, rows):
     columns = CALL_A_COLUMNS if call == "Call A" else OTHER_CALL_COLUMNS
@@ -577,7 +595,6 @@ def sync_widget_rows(year, call, rows):
             current[column] = st.session_state[key]
         synchronized.append(current)
     return clean_call_rows(call, synchronized)
-
 
 def styled_register_table(frame):
     return frame.style.set_table_styles(
@@ -600,7 +617,6 @@ def styled_register_table(frame):
         ]
     )
 
-
 def clean_call_rows(call, rows):
     columns = CALL_A_COLUMNS if call == "Call A" else OTHER_CALL_COLUMNS
     cleaned = []
@@ -614,7 +630,6 @@ def clean_call_rows(call, rows):
                 item[column] = text_or_blank(value)
         cleaned.append(item)
     return cleaned
-
 
 def calculate_calls(call_data, yearly_budget, total_funds):
     limits = [value for value in (yearly_budget, total_funds) if value is not None]
@@ -663,7 +678,6 @@ def calculate_calls(call_data, yearly_budget, total_funds):
 
     return calculated_rows, requested_totals, approved_totals, funding_cap
 
-
 if "budget_register_file" not in st.session_state:
     loaded_data, load_failed = load_register()
     st.session_state.budget_register_file = loaded_data
@@ -702,7 +716,7 @@ with st.container(key="budget_hero"):
             unsafe_allow_html=True,
         )
     with year_column:
-        selected_year = st.selectbox("Financial year", YEARS, key="financial_year")
+        selected_year = st.selectbox("Financial year", YEARS, key="financial_year", disabled=not CAN_EDIT)
 
 year_data = deepcopy(working_years.get(selected_year, all_years.get(selected_year, empty_year())))
 year_data.setdefault("yearly_budget", None)
@@ -761,7 +775,7 @@ with st.container(border=True):
         save_budget_clicked = st.button(
             "Save budget",
             key="save_annual_budget",
-            disabled=st.session_state.budget_register_load_failed,
+            disabled=st.session_state.budget_register_load_failed or not CAN_EDIT,
         )
     budget_value_column, budget_progress_column = st.columns([1, 2])
     with budget_value_column:
@@ -771,6 +785,7 @@ with st.container(border=True):
             step=1000.0,
             placeholder="Enter yearly budget",
             key=budget_key,
+            disabled=not CAN_EDIT,
         )
     with budget_progress_column:
         st.write("")
@@ -894,18 +909,21 @@ for call in CALLS:
             call_entry_add_buttons[call] = st.button(
                 f"+ Add {call} entry",
                 key=f"add_{selected_year}_{call}",
+                disabled=not CAN_EDIT,
             )
         with upload_column:
             uploaded_workbook = st.file_uploader(
                 f"Excel file for {call} (.xlsx)",
                 type=["xlsx"],
                 key=f"upload_{selected_year}_{call.replace(' ', '_')}",
+                disabled=not CAN_EDIT,
             )
             import_clicked = st.button(
                 f"Import to {call}",
                 key=f"import_{selected_year}_{call.replace(' ', '_')}",
                 disabled=uploaded_workbook is None
-                or st.session_state.budget_register_load_failed,
+                or st.session_state.budget_register_load_failed
+                or not CAN_EDIT,
             )
         if call_entry_add_buttons.get(call):
             columns = CALL_A_COLUMNS if call == "Call A" else OTHER_CALL_COLUMNS
@@ -988,6 +1006,7 @@ for call in CALLS:
                         key=input_widget_key(selected_year, call, row_index, "Names"),
                         placeholder="Names",
                         label_visibility="collapsed",
+                        disabled=not CAN_EDIT,
                     )
                 with widget_row[2]:
                     project_title = text_or_blank(row.get("Project Title"))
@@ -998,6 +1017,7 @@ for call in CALLS:
                         placeholder="Project title",
                         label_visibility="collapsed",
                         height=title_lines * 22 + 20,
+                        disabled=not CAN_EDIT,
                     )
                 with widget_row[3]:
                     if call == "Call A":
@@ -1010,6 +1030,7 @@ for call in CALLS:
                             ),
                             placeholder="—",
                             label_visibility="collapsed",
+                            disabled=not CAN_EDIT,
                         )
                     else:
                         st.text_input(
@@ -1019,6 +1040,7 @@ for call in CALLS:
                             ),
                             placeholder="Currency",
                             label_visibility="collapsed",
+                            disabled=not CAN_EDIT,
                         )
                 with widget_row[4]:
                     st.number_input(
@@ -1030,6 +1052,7 @@ for call in CALLS:
                         ),
                         placeholder="Amount",
                         label_visibility="collapsed",
+                        disabled=not CAN_EDIT,
                     )
                 with widget_row[5]:
                     st.markdown(
@@ -1043,6 +1066,7 @@ for call in CALLS:
                         key=input_widget_key(selected_year, call, row_index, "Remarks"),
                         placeholder="Remarks",
                         label_visibility="collapsed",
+                        disabled=not CAN_EDIT,
                     )
                 with widget_row[7]:
                     st.selectbox(
@@ -1050,6 +1074,7 @@ for call in CALLS:
                         ["Not assigned"] + MONTHS,
                         key=input_widget_key(selected_year, call, row_index, "Month"),
                         label_visibility="collapsed",
+                        disabled=not CAN_EDIT,
                     )
 
         requested_usd = sum(
@@ -1119,7 +1144,6 @@ for call in CALLS:
             key=f"download_{selected_year}_{call.replace(' ', '_')}",
         )
 
-
 st.write("")
 with st.container(border=True):
     st.markdown(
@@ -1136,6 +1160,7 @@ with st.container(border=True):
             step=1000.0,
             placeholder="Enter total funds",
             key=funds_key,
+            disabled=not CAN_EDIT,
         )
     for column, call in zip(
         [call_a_summary, call_b_summary, call_c_summary, call_d_summary], CALLS
@@ -1196,12 +1221,12 @@ st.dataframe(
 save_funding_clicked = st.button(
     "Save funding figures",
     key="save_funding_figures",
-    disabled=st.session_state.budget_register_load_failed,
+    disabled=st.session_state.budget_register_load_failed or not CAN_EDIT,
 )
 save_register_clicked = st.button(
     "Save register entries",
     key="save_register_entries",
-    disabled=st.session_state.budget_register_load_failed,
+    disabled=st.session_state.budget_register_load_failed or not CAN_EDIT,
 )
 if (
     save_budget_clicked or save_funding_clicked or save_register_clicked
@@ -1220,6 +1245,24 @@ if (
         st.error(f"Could not save the register: {error}")
 elif st.session_state.budget_register_load_failed:
     st.warning("Saving is disabled until the existing register file can be read.")
+
+# --- HIDDEN LOGIN FOR ANUM ONLY - TINY DOT AT BOTTOM ---
+with st.expander("."):
+    if not st.session_state.is_anum:
+        st.markdown("### Access")
+        anum_password = st.text_input("Anum Password", type="password", key="anum_password_input")
+        if st.button("Login as Anum"):
+            if anum_password == "Anum1234":
+                st.session_state.is_anum = True
+                st.rerun()
+            else:
+                st.error("Incorrect password. Only Anum can edit.")
+    else:
+        st.success("Logged in as Anum. Edit mode is ON.")
+        if st.button("Logout"):
+            st.session_state.is_anum = False
+            st.rerun()
+# --- END OF HIDDEN LOGIN ---
 
 st.caption(
     "Imported approval amounts are preserved up to available funding; new entries are "
