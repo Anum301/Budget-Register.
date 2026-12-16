@@ -933,10 +933,8 @@ call_entry_add_buttons = {}
 for call in CALLS:
     is_first_call = call == "Call A"
     eyebrow = "SOURCE REGISTER" if is_first_call else "FUNDING ROUND"
-    if selected_year == "2026-27" and call == "Call A":
-        call_description = "Imported from the workbook; no month was specified for these records."
-    elif selected_year == "2026-27" and call == "Call B":
-        call_description = "Imported from the workbook and assigned to October."
+    if selected_year == "2026-27" and call in ("Call A", "Call B"):
+        call_description = ""
     else:
         call_description = "Enter information yourself. This register starts empty."
     with st.container(border=True):
