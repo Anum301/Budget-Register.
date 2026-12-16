@@ -730,6 +730,22 @@ for call in CALLS:
         clean_call_rows(call, year_data["calls"][call]),
     )
 
+# --- ONLY CHANGE: MONTH AUTO-SYNC - Keep assigned Month in working copy and file so it shows in its month tile ---
+if CAN_EDIT and not st.session_state.budget_register_load_failed:
+    year_data_for_sync = deepcopy(year_data)
+    year_data_for_sync["yearly_budget"] = optional_number(st.session_state.get(f"yearly_budget_{selected_year}", year_data.get("yearly_budget")))
+    year_data_for_sync["total_funds"] = optional_number(st.session_state.get(f"total_funds_{selected_year}", year_data.get("total_funds")))
+    if working_years.get(selected_year) != year_data_for_sync:
+        working_years[selected_year] = deepcopy(year_data_for_sync)
+        all_years[selected_year] = deepcopy(year_data_for_sync)
+        try:
+            DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with DATA_PATH.open("w", encoding="utf-8") as register_file:
+                json.dump(st.session_state.budget_register_file, register_file, indent=2)
+        except OSError:
+            pass
+# --- END OF ONLY CHANGE ---
+
 budget_key = f"yearly_budget_{selected_year}"
 funds_key = f"total_funds_{selected_year}"
 if budget_key not in st.session_state:
@@ -1273,16 +1289,33 @@ save_register_clicked = st.button(
 if (
     save_budget_clicked or save_funding_clicked or save_register_clicked
 ) and not st.session_state.budget_register_load_failed:
+    # --- FIXED: Re-read latest widget values before saving, so Month change is saved ---
+    fresh_calls = {}
+    for _call in CALLS:
+        _columns = CALL_A_COLUMNS if _call == "Call A" else OTHER_CALL_COLUMNS
+        _fresh_rows = []
+        for _idx, _row in enumerate(working_calls.get(_call, [])):
+            _fresh = dict(_row)
+            for _col in _columns:
+                _key = input_widget_key(selected_year, _call, _idx, _col)
+                if _key in st.session_state:
+                    _fresh[_col] = st.session_state[_key]
+            _fresh_rows.append(_fresh)
+        fresh_calls[_call] = clean_call_rows(_call, _fresh_rows)
+    working_calls = fresh_calls
+    year_data["calls"] = fresh_calls
+    # --- END OF FIX ---
     year_data["yearly_budget"] = optional_number(st.session_state[budget_key])
     year_data["total_funds"] = optional_number(st.session_state[funds_key])
     year_data["calls"] = working_calls
     all_years[selected_year] = year_data
-    working_years[selected_year] = year_data
+    working_years[selected_year] = deepcopy(year_data)
     try:
         DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
         with DATA_PATH.open("w", encoding="utf-8") as register_file:
             json.dump(st.session_state.budget_register_file, register_file, indent=2)
         st.success("Register saved on this computer.")
+        st.rerun()
     except OSError as error:
         st.error(f"Could not save the register: {error}")
 elif st.session_state.budget_register_load_failed:
