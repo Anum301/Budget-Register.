@@ -761,6 +761,29 @@ summary_html = "".join(
 )
 st.markdown(f'<div class="summary-grid">{summary_html}</div>', unsafe_allow_html=True)
 
+# --- ADDED: YEARLY BUDGET GRAPH - ONLY ON YEARLY BUDGET CARD, TOGGLE ON / OFF ---
+if "show_yearly_graph" not in st.session_state:
+    st.session_state.show_yearly_graph = False
+
+graph_col1, _, _, _ = st.columns(4)
+with graph_col1:
+    graph_label = "Hide Graph ✖" if st.session_state.show_yearly_graph else "View Graph 📊"
+    if st.button(graph_label):
+        st.session_state.show_yearly_graph = not st.session_state.show_yearly_graph
+        st.rerun()
+
+if st.session_state.show_yearly_graph:
+    with st.container(border=True):
+        st.subheader("Yearly Budget Graph")
+        yearly_graph_data = pd.DataFrame(
+            {
+                "Category": ["Yearly Budget", "Total Requested", "Total Approved", "Balance Remaining"],
+                "Amount (PKR)": [yearly_budget or 0, total_requested, total_approved, year_balance],
+            }
+        )
+        st.bar_chart(yearly_graph_data.set_index("Category"))
+# --- END OF ADDED YEARLY GRAPH ---
+
 st.write("")
 save_budget_clicked = False
 with st.container(border=True):
@@ -881,6 +904,27 @@ if selected_months:
                     use_container_width=True,
                     hide_index=True,
                 )
+                # --- ADDED: MONTH GRAPH FOR CLICKED MONTH ---
+                st.subheader(f"{month} - Graph")
+                month_graph_rows = []
+                for call in CALLS:
+                    call_month_rows = [
+                        row for row in calculated_calls[call] if row["Month"] == month
+                    ]
+                    month_graph_rows.append(
+                        {
+                            "Call": call,
+                            "Amount Requested (PKR)": sum(
+                                row["Amount Requested (PKR)"] for row in call_month_rows
+                            ),
+                            "Amount Approved": sum(
+                                row["Amount Approved"] for row in call_month_rows
+                            ),
+                        }
+                    )
+                month_graph_data = pd.DataFrame(month_graph_rows)
+                st.bar_chart(month_graph_data.set_index("Call"))
+                # --- END OF ADDED MONTH GRAPH ---
             else:
                 st.info(f"No assigned records for {month} yet.")
 
